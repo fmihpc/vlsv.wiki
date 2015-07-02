@@ -3,6 +3,7 @@
 ## Table of Contents
 * [Introduction](https://github.com/fmihpc/vlsv/wiki#introduction)
 * [Compiling VLSV Library](https://github.com/fmihpc/vlsv/wiki/Compiling-VLSV-Library)
+* [Compiling VisIt Plugin](https://github.com/fmihpc/vlsv/wiki/Compiling-VisIt-Plugin)
 * [Data and File Format](https://github.com/fmihpc/vlsv/wiki/Data-and-File-Format)
 * [Coordinate Systems](https://github.com/fmihpc/vlsv/wiki/Coordinate-Systems)
 * [HOWTO: Write a Multi-domain Mesh](https://github.com/fmihpc/vlsv/wiki/HOWTO:-Write-a-Multi-domain-Mesh)
