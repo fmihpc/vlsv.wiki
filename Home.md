@@ -1,5 +1,8 @@
 # VLSV File Format
 
+## Table of Contents
+* [Data and File Format](https://github.com/fmihpc/vlsv/wiki/Data-and-File-Format)
+
 ## Introduction
 
 VLSV file format was created for writing domain-decomposed meshes, and variables defined on their zones, efficiently in parallel using message passing interface (MPI). Here is a list of features:
