@@ -1,6 +1,7 @@
 # VLSV File Format
 
 ## Table of Contents
+* [Introduction](https://github.com/fmihpc/vlsv/wiki#introduction)
 * [Data and File Format](https://github.com/fmihpc/vlsv/wiki/Data-and-File-Format)
 
 ## Introduction
