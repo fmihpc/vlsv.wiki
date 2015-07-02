@@ -1,5 +1,9 @@
 # VLSV File Format
 
+## TODO
+* Fix tables
+* add figure to plugin compilation guide
+
 ## Table of Contents
 * [Introduction](https://github.com/fmihpc/vlsv/wiki#introduction)
 * [Compiling VLSV Library](https://github.com/fmihpc/vlsv/wiki/Compiling-VLSV-Library)
