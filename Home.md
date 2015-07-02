@@ -184,3 +184,82 @@ bool success = vlsv.writeArray("MESH",xmlAttributes,N_zones,1,&(globalIDs[0]));
 The example above also shows how local ID values are obtaines -- it is simply zone's order in vector globalIDs. Local IDs need to be syncronized between neighboring MPI processes, they are needed in writing array MESH_GHOST_LOCALIDS below. Important: the order of zones in vector globalIDs defines the order in which a process writes out its variable data.
 
 Following XML attributes are supported:
+
+| Attribute name | Mandatory or optional? | Accepted values | value datatype |
+| domains | optional | number of domains | integer |
+
+_Rationale: In order for VisIt to visualize data in parallel it must be able to compute each domain independently, including ghost zones. Plugin uses global IDs to compute node coordinates of each zone._
+
+### Write Domain Sizes
+
+Write a vector of size two containing (total number of zones, number of ghosts) in the domain to an array MESH_DOMAIN_SIZES:
+```
+int domainSize[2];
+domainSize[0] = <<total number or zones in this domain>>;
+domainSize[1] = <<number of ghost zones in this domain>>;
+
+map<string,string> xmlAttributes;
+attributes["mesh"] = <<name of mesh>>;bool success = vlsv.writeArray("MESH_DOMAIN_SIZES",xmlAttributes,1,2,domainSize);
+```
+
+Following XML attributes are supported:
+
+| Attribute name | Mandatory or optional? | Accepted values | Value datatype |
+| mesh | mandatory | Name of the mesh | string |
+
+_Rationale: Plugin needs to know the number of local and ghost zones in each domain -- ghost zones need to be flagged so that VisIt does not draw them. Number of ghost zones given here also tells how to index the two arrays written below._
+
+### Write Ghost Zone Domain and Local ID Numbers
+
+Write ghost zone domain IDs to array MESH_GHOST_DOMAINS, and local IDs to array MESH_GHOST_LOCALIDS:
+```
+unsigned int N_ghosts = 0;
+vector<unsigned int> ghostDomainIDs;
+vector<unsigned int> ghostLocalIDs;
+for all ghost zones g {
+   int domainID = <<MPI process rank owning ghost zone g>>;
+   int localID = <<local ID of ghost zone g in domain domainID>>;
+   ghostDomainIDs.push_back(domainID);
+   ghostLocalIDs.push_back(localID);
+   ++N_ghosts;
+}
+
+map<string,string> xmlAttributes;
+attributes["mesh"] = <name of mesh>;
+bool success1 = vlsv.writeArray("MESH_GHOST_DOMAINS",xmlAttributes,N_ghosts,1,&(ghostDomainIDs[0]));
+bool success2 = vlsv.writeArray("MESH_GHOST_LOCALIDS",xmlAttributes,N_ghosts,1,&(ghostLocalIDs[0]));
+```
+
+Following XML attributes are supported:
+
+| Attribute name | Mandatory or optional? | Accepted values | Value datatype |
+| mesh | mandatory | Name of the mesh | string |
+
+## HOWTO: Write Multi-Domain Variables
+
+VLSV file format accepts all types of variables. Variables are defined as tuples that exist of all zones in the domain. VisIt, however, only supports scalars (tuple size 1), vectors (tuple size 2 or 3), and tensors (tuple size 9). Variable data must be written in the same order as zones were written to array MESH above. Variables are written to arrays called VARIABLE. Example below shows how to write a three-component vector variable to VLSV file:
+```
+// Copy variable data to temporary buffer:
+int arraySize=<<number of local zones in domain>>;
+int vectorSize=3;
+double* buffer = new double[arraySize*vectorSize];
+int localID=0;
+for all local zones z {
+   for (i=0; i<vectorSize; ++i) {
+      buffer[localID*vectorSize+i] = <<value of i:th component of vector in zone z>>
+   }
+   ++localID;
+}
+
+// Write buffer to file:
+map<string,string> xmlAttributes;
+xmlAttributes["mesh"]=<<name of your variable>>;
+xmlAttributes["mesh"]=<<name of your mesh>>;
+bool success=vlsv.writeArray("VARIABLE",xmlAttributes,arraySize,vectorSize,buffer);
+delete [] buffer;
+```
+
+_Rationale: each domain only writes variable data on its local zones. Plugin uses MESH_GHOST_DOMAINS and MESH_GHOST_LOCALIDS arrays to fetch values to domain's ghost zones._
+
+Following XML attributes are supported:
+
